@@ -1,0 +1,5 @@
+# Core dependencies (cross-platform; used for analysis and report generation)
+numpy>=1.26
+openpyxl>=3.1
+matplotlib>=3.8
+pillow>=10

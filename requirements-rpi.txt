@@ -1,0 +1,11 @@
+# Raspberry Pi 5 hardware extras.
+# Most Pi OS packages (python3-picamera2, python3-gpiozero, python3-lgpio,
+# python3-sounddevice) are best installed with apt; see README.md.
+# These pip packages are only needed for the real hardware drivers:
+gpiozero>=2.0
+sounddevice>=0.4.6
+adafruit-blinka>=8.0
+# Temp/humidity sensor drivers - install only the one matching your sensor:
+adafruit-circuitpython-dht>=4.0        # DHT22 / DHT11
+# adafruit-circuitpython-sht31d>=2.0   # SHT31 (I2C)
+# adafruit-circuitpython-bme280>=2.6   # BME280 (I2C)
