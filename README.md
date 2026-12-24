@@ -89,9 +89,52 @@ To force simulation on a Pi (or real hardware in a test): set `hardware_mode` in
 uv run main.py
 ```
 
-Start-up creates the output directories and a timestamped log file. `Ctrl+C`
-or `SIGTERM` shuts down gracefully: an active collection is stopped, its
-analysis completes, and all LEDs are turned off.
+Start-up creates the output directories and appends to the shared log file.
+`Ctrl+C` or `SIGTERM` shuts down gracefully: an active collection is stopped,
+its analysis completes, and all LEDs are turned off.
+
+## Start automatically at boot (systemd)
+
+A ready-to-edit service unit is provided at
+[`deploy/sensor-suite.service`](deploy/sensor-suite.service). It assumes the
+project is cloned to `/home/coepi/sensor-suite` and runs as user `coepi`; adjust
+`User`, `Group`, `WorkingDirectory`, and the two paths in `ExecStart` if your
+Pi setup differs.
+
+```bash
+# Make sure the service user can access audio, camera, GPIO and I2C devices
+# (group names depend on your Pi OS; ignore groups that do not exist).
+sudo usermod -aG audio,video,gpio,i2c,spi coepi
+
+# Install the unit file (run this as coepi from the project directory).
+sudo cp deploy/sensor-suite.service /etc/systemd/system/sensor-suite.service
+sudo nano /etc/systemd/system/sensor-suite.service   # adjust paths if needed
+
+# Reload systemd, enable at boot, and start immediately.
+sudo systemctl daemon-reload
+sudo systemctl enable --now sensor-suite.service
+
+# Check status and follow the application log.
+systemctl status sensor-suite.service
+journalctl -u sensor-suite.service -f
+```
+
+The application also writes its unified log file to `logs/sensor_recorder.log`
+inside the project directory (configured by `log_dir` and `log_file_name`).
+
+Useful service commands:
+
+```bash
+sudo systemctl restart sensor-suite.service   # restart after config/code changes
+sudo systemctl stop sensor-suite.service      # stop now
+sudo systemctl disable sensor-suite.service   # do not start at boot
+```
+
+The service uses the virtual environment's Python directly
+(`.venv/bin/python`), so install the Python dependencies and Pi-specific
+packages first as described in **Raspberry Pi setup** above. The unit sends
+`SIGTERM` for shutdown and allows up to 30 seconds for an active collection to
+finish its analysis before systemd force-stops it.
 
 ### Behaviour
 
@@ -227,4 +270,5 @@ tools/demo_sim.py      simulated end-to-end demo producing ./demo_output/
 tests/                 pytest suite (simulated hardware)
 requirements.txt       core dependencies
 requirements-rpi.txt   Raspberry Pi hardware extras (see README)
+deploy/sensor-suite.service  systemd unit for start-at-boot on the Pi
 ```

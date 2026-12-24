@@ -1,0 +1,25 @@
+[Unit]
+Description=Sensor Suite Raspberry Pi Sensor Recorder
+After=local-fs.target sound.target
+Wants=sound.target
+
+[Service]
+Type=simple
+# Adjust paths below if your clone location differs.
+User=coepi
+Group=coepi
+WorkingDirectory=/home/coepi/sensor-suite
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/coepi/sensor-suite/.venv/bin/python /home/coepi/sensor-suite/main.py
+
+# Restart only after unexpected failures; SIGTERM/clean shutdown stays stopped.
+Restart=on-failure
+RestartSec=5
+
+# main.py handles SIGTERM and shuts down gracefully, allowing an active
+# collection to finish its analysis (worker shutdown deadline is 20 s).
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target
